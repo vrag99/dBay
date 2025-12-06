@@ -21,3 +21,6 @@ cache_hardhat/
 typechain-types/
 
 .vscode
+
+# scratchpad
+scratchpad/
