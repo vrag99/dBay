@@ -1,4 +1,4 @@
-# Dutch Auction Hook 🔒🦄
+# dBay 🔒🦄
 
 ### **A Privacy-Preserving Dutch Auction System Built on Uniswap v4 Hooks with Fully Homomorphic Encryption**
 
@@ -96,7 +96,17 @@ forge test --via-ir
 
 ### Running Tests
 
-The test suite includes 22 comprehensive tests covering the full auction lifecycle:
+The test suite includes 22 focused tests that exercise the full auction lifecycle end‑to‑end. They don’t just poke individual functions—they spin up a real PoolManager, route swaps through the actual hook, and assert on final balances and events so the behavior matches what you’d expect in production.
+
+Broadly, the tests cover:
+
+- Creating auctions, enforcing time windows, and blocking late bids
+- Placing bids with different prices and sizes, including concurrent bidders
+- Making sure escrow happens through the PoolManager and not with rogue transfers
+- Finalizing settlements (happy path, partial fills, zero settlement, full refund)
+- Preventing overspend by the oracle (can’t settle more than escrowed or more than bid)
+- Guarding permissions so only the designated oracle can finalize
+- Sweeping stale bids and cleaning up state once auctions are over
 
 ```bash
 # Run all Dutch Auction Hook tests
