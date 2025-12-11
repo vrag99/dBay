@@ -7,9 +7,7 @@ import {HybridFHERC20} from "../src/HybridFHERC20.sol";
 import {CoFheTest} from "@fhenixprotocol/cofhe-foundry-mocks/CoFheTest.sol";
 import {FHE, euint128, InEuint128} from "@fhenixprotocol/cofhe-contracts/FHE.sol";
 
-
 contract HybridFHERC20Test is Test {
-
     HybridFHERC20 private token;
 
     CoFheTest private CFT;
@@ -30,12 +28,15 @@ contract HybridFHERC20Test is Test {
 
         vm.startPrank(user);
         token.mint(user, userStartingBalance);
-        
-        InEuint128 memory balance = CFT.createInEuint128(uint128(userStartingBalance), user);
+
+        InEuint128 memory balance = CFT.createInEuint128(
+            uint128(userStartingBalance),
+            user
+        );
         token.mintEncrypted(user, balance);
         vm.stopPrank();
 
-        token.mintEncrypted(user2, FHE.asEuint128(0));  //init value in mock storage
+        token.mintEncrypted(user2, FHE.asEuint128(0)); //init value in mock storage
     }
 
     function testPublicMint() public {
@@ -67,7 +68,10 @@ contract HybridFHERC20Test is Test {
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance + 1e5);
         //one holder, therefore user balance same as total encrypted supply
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance + 1e5);
+        CFT.assertHashValue(
+            token.totalEncryptedSupply(),
+            userStartingBalance + 1e5
+        );
     }
 
     function testEncryptedMintEuint() public {
@@ -78,12 +82,15 @@ contract HybridFHERC20Test is Test {
         euint128 balance = FHE.asEuint128(1e5);
 
         //since InEuint with user signature is not created, must allow token to use new balance
-        FHE.allow(balance, address(token)); 
+        FHE.allow(balance, address(token));
         token.mintEncrypted(user, balance);
         vm.stopPrank();
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance + 1e5);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance + 1e5);
+        CFT.assertHashValue(
+            token.totalEncryptedSupply(),
+            userStartingBalance + 1e5
+        );
     }
 
     function testEncryptedBurnInEuint() public {
@@ -96,7 +103,10 @@ contract HybridFHERC20Test is Test {
         vm.stopPrank();
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance - 1e5);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance - 1e5);
+        CFT.assertHashValue(
+            token.totalEncryptedSupply(),
+            userStartingBalance - 1e5
+        );
     }
 
     function testEncryptedBurnEuint() public {
@@ -107,12 +117,15 @@ contract HybridFHERC20Test is Test {
         euint128 balance = FHE.asEuint128(1e5);
 
         //since InEuint with user signature is not created, must allow token to use new balance
-        FHE.allow(balance, address(token)); 
+        FHE.allow(balance, address(token));
         token.burnEncrypted(user, balance);
         vm.stopPrank();
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance - 1e5);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance - 1e5);
+        CFT.assertHashValue(
+            token.totalEncryptedSupply(),
+            userStartingBalance - 1e5
+        );
     }
 
     function testTransferEncryptedInEuint() public {
@@ -128,8 +141,11 @@ contract HybridFHERC20Test is Test {
         CFT.assertHashValue(amountToSend, 1e5);
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance - 1e5);
-        CFT.assertHashValue(token.encBalances(user2), user2StartingBalance + 1e5);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance);     //total supply stay the same
+        CFT.assertHashValue(
+            token.encBalances(user2),
+            user2StartingBalance + 1e5
+        );
+        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance); //total supply stay the same
     }
 
     function testTransferEncryptedEuint() public {
@@ -140,12 +156,15 @@ contract HybridFHERC20Test is Test {
         vm.startPrank(user);
         euint128 amount = FHE.asEuint128(1e5);
 
-        FHE.allow(amount, address(token)); 
+        FHE.allow(amount, address(token));
         token.transferEncrypted(user2, amount);
         vm.stopPrank();
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance - 1e5);
-        CFT.assertHashValue(token.encBalances(user2), user2StartingBalance + 1e5);
+        CFT.assertHashValue(
+            token.encBalances(user2),
+            user2StartingBalance + 1e5
+        );
         CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance);
     }
 
@@ -164,7 +183,7 @@ contract HybridFHERC20Test is Test {
         //ensure balances stay the same since 1e11 > user balance (1e10)
         CFT.assertHashValue(token.encBalances(user), userStartingBalance);
         CFT.assertHashValue(token.encBalances(user2), user2StartingBalance);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance);     //total supply stay the same
+        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance); //total supply stay the same
     }
 
     function testTransferFromEncryptedInEuint() public {
@@ -178,7 +197,10 @@ contract HybridFHERC20Test is Test {
         vm.stopPrank();
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance - 1e5);
-        CFT.assertHashValue(token.encBalances(user2), user2StartingBalance + 1e5);
+        CFT.assertHashValue(
+            token.encBalances(user2),
+            user2StartingBalance + 1e5
+        );
         CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance);
     }
 
@@ -190,12 +212,15 @@ contract HybridFHERC20Test is Test {
         vm.startPrank(user);
         euint128 amount = FHE.asEuint128(1e5);
 
-        FHE.allow(amount, address(token)); 
+        FHE.allow(amount, address(token));
         token.transferFromEncrypted(user, user2, amount);
         vm.stopPrank();
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance - 1e5);
-        CFT.assertHashValue(token.encBalances(user2), user2StartingBalance + 1e5);
+        CFT.assertHashValue(
+            token.encBalances(user2),
+            user2StartingBalance + 1e5
+        );
         CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance);
     }
 
@@ -205,7 +230,7 @@ contract HybridFHERC20Test is Test {
         CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance);
 
         euint128 amount = FHE.asEuint128(1e5);
-        FHE.allow(amount, address(token)); 
+        FHE.allow(amount, address(token));
 
         vm.expectRevert(HybridFHERC20.HybridFHERC20__InvalidSender.selector);
 
@@ -218,7 +243,7 @@ contract HybridFHERC20Test is Test {
         CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance);
 
         euint128 amount = FHE.asEuint128(1e5);
-        FHE.allow(amount, address(token)); 
+        FHE.allow(amount, address(token));
 
         vm.expectRevert(HybridFHERC20.HybridFHERC20__InvalidReceiver.selector);
 
@@ -249,7 +274,8 @@ contract HybridFHERC20Test is Test {
         uint8 count = 0;
         bool success = false;
         while (!success && count < 11) {
-            (uint256 result, bool decrypted) = token.getDecryptBalanceResultSafe(user);
+            (uint256 result, bool decrypted) = token
+                .getDecryptBalanceResultSafe(user);
             if (decrypted) {
                 assertEq(result, userStartingBalance);
                 success = true;
@@ -268,7 +294,10 @@ contract HybridFHERC20Test is Test {
         token.wrap(user, 1e5);
 
         CFT.assertHashValue(token.encBalances(user), userStartingBalance + 1e5);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance + 1e5);
+        CFT.assertHashValue(
+            token.totalEncryptedSupply(),
+            userStartingBalance + 1e5
+        );
 
         assertEq(token.balanceOf(user), userStartingBalance - 1e5);
         assertEq(token.totalSupply(), userStartingBalance - 1e5); //burn 1e5 public totalSupply
@@ -279,13 +308,19 @@ contract HybridFHERC20Test is Test {
         InEuint128 memory amount = CFT.createInEuint128(1e5, user);
         euint128 handle = token.requestUnwrap(user, amount);
 
-        vm.warp(block.timestamp + 11);  //ensure result is decrypted
+        vm.warp(block.timestamp + 11); //ensure result is decrypted
         uint128 unwrappedAmount = token.getUnwrapResult(user, handle);
 
         assertEq(unwrappedAmount, 1e5);
 
-        CFT.assertHashValue(token.encBalances(user), userStartingBalance - unwrappedAmount);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance - unwrappedAmount);
+        CFT.assertHashValue(
+            token.encBalances(user),
+            userStartingBalance - unwrappedAmount
+        );
+        CFT.assertHashValue(
+            token.totalEncryptedSupply(),
+            userStartingBalance - unwrappedAmount
+        );
 
         assertEq(token.balanceOf(user), userStartingBalance + unwrappedAmount);
         assertEq(token.totalSupply(), userStartingBalance + unwrappedAmount);
@@ -296,13 +331,19 @@ contract HybridFHERC20Test is Test {
         FHE.allow(amount, address(token));
         euint128 handle = token.requestUnwrap(user, amount);
 
-        vm.warp(block.timestamp + 11);  //ensure result is decrypted
+        vm.warp(block.timestamp + 11); //ensure result is decrypted
         uint128 unwrappedAmount = token.getUnwrapResult(user, handle);
 
         assertEq(unwrappedAmount, 1e5);
 
-        CFT.assertHashValue(token.encBalances(user), userStartingBalance - unwrappedAmount);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance - unwrappedAmount);
+        CFT.assertHashValue(
+            token.encBalances(user),
+            userStartingBalance - unwrappedAmount
+        );
+        CFT.assertHashValue(
+            token.totalEncryptedSupply(),
+            userStartingBalance - unwrappedAmount
+        );
 
         assertEq(token.balanceOf(user), userStartingBalance + unwrappedAmount);
         assertEq(token.totalSupply(), userStartingBalance + unwrappedAmount);
@@ -313,14 +354,23 @@ contract HybridFHERC20Test is Test {
         FHE.allow(amount, address(token));
         euint128 handle = token.requestUnwrap(user, amount);
 
-        vm.warp(block.timestamp + 11);  //ensure result is decrypted
-        (uint128 unwrappedAmount, bool decrypted) = token.getUnwrapResultSafe(user, handle);
+        vm.warp(block.timestamp + 11); //ensure result is decrypted
+        (uint128 unwrappedAmount, bool decrypted) = token.getUnwrapResultSafe(
+            user,
+            handle
+        );
 
         assertTrue(decrypted);
         assertEq(unwrappedAmount, 1e5);
 
-        CFT.assertHashValue(token.encBalances(user), userStartingBalance - unwrappedAmount);
-        CFT.assertHashValue(token.totalEncryptedSupply(), userStartingBalance - unwrappedAmount);
+        CFT.assertHashValue(
+            token.encBalances(user),
+            userStartingBalance - unwrappedAmount
+        );
+        CFT.assertHashValue(
+            token.totalEncryptedSupply(),
+            userStartingBalance - unwrappedAmount
+        );
 
         assertEq(token.balanceOf(user), userStartingBalance + unwrappedAmount);
         assertEq(token.totalSupply(), userStartingBalance + unwrappedAmount);
